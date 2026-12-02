@@ -1,51 +1,44 @@
-# 🔐 Bloco de Notas Seguro (Criptografia RSA + AES)
+# 🔐 Bloco de Notas Seguro (Criptografia + Assinatura Digital)
 
-Este projeto é uma aplicação desktop desenvolvida em Python que permite criptografar mensagens de texto, fotos e vídeos curtos. A segurança é baseada em criptografia híbrida (AES-256-GCM e RSA-2048), garantindo que apenas o destinatário (dono da chave privada) consiga abrir o conteúdo.
+Este projeto é uma aplicação desktop desenvolvida em Python para criptografar mensagens de texto, fotos e vídeos curtos com o mais alto padrão de segurança. O grande diferencial é o foco em **Segurança da Informação (AppSec)**, utilizando criptografia híbrida, assinatura digital anti-falsificação e testes automatizados de intrusão.
 
-## 🚀 Funcionalidades
-- Interface gráfica amigável (Tkinter) estilo bloco de notas.
-- Criptografia híbrida de alta segurança.
-- Suporte para anexos (compactação em ZIP em memória antes da criptografia).
-
-- Geração automatizada de chaves públicas e privadas.
-
-## 🛠️ Tecnologias Utilizadas
-- **Python 3**
-- **Tkinter** (Interface Gráfica)
-- **Cryptography** (Biblioteca de segurança)
-- **Zipfile & Io** (Manipulação de arquivos em memória)
-
-## ⚙️ Como executar
-1. Clone o repositório.
-2. Instale as dependências: `pip install cryptography`
-3. Gere suas chaves: `python gerar_chaves.py`
-4. Execute o app: `python bloco_seguro.py`
-
-## 🧠 Desafios Técnicos Superados
-Durante o desenvolvimento, enfrentei e resolvi os seguintes problemas:
-- **Criptografia Híbrida:** Como o RSA não consegue criptografar arquivos grandes (como fotos), implementei a arquitetura onde o RSA criptografa apenas uma chave AES, e o AES criptografa o arquivo em si.
-- **Manipulação em Memória:** Para não deixar rastros no disco rígido, utilizei `io.BytesIO` e `zipfile` para compactar as fotos e o texto na memória RAM antes de criptografar.
-- **Erros de SSL no Pip:** Tive que contornar bloqueios de certificados de segurança da minha rede durante a instalação da biblioteca `cryptography`.
-- **Gerenciamento de Chaves:** Compreensão prática da diferença entre chaves públicas (compartilháveis) e privadas (segredo absoluto).
+## 🚀 Funcionalidades (V2.0)
+- **Criptografia Híbrida:** RSA-2048 (para proteger a chave) + AES-256-GCM (para criptografar o conteúdo).
+- **Assinatura Digital (RSA-PSS):** Garante a autenticidade. O destinatário tem a certeza matemática de quem enviou o arquivo, bloqueando ataques Man-in-the-Middle (Phishing).
+- **Proteção de Chave Privada:** O arquivo `.pem` da chave privada é gerado usando `BestAvailableEncryption` (PBKDF2), exigindo uma senha mestra para ser usado.
+- **Zero Rastros no Disco:** Textos e mídias são compactados em um arquivo ZIP diretamente na **memória RAM** (`io.BytesIO`), não deixando arquivos temporários no HD.
+- **Interface Gráfica:** Desenvolvida com Tkinter, simulando um bloco de notas.
 
 ## 🧪 Testes de Qualidade e Segurança (QA)
-Para garantir a integridade e a privacidade dos dados, o projeto conta com uma suíte de testes automatizados usando a biblioteca `unittest`.
+Para provar a eficácia do app, foi criada uma suíte de auditoria (`test_seguranca.py`) que simula 5 cenários de ataques cibernéticos:
+1. ✅ **Fluxo Legítimo:** Acesso autorizado e leitura da mensagem.
+2. 🛑 **Tampering (Adulteração):** Alteração de 1 bit do arquivo é detectada pelo AES-GCM.
+3. 🛑 **Man-in-the-Middle (Falsificação):** Assinatura forjada por um impostor é bloqueada pelo RSA-PSS.
+4. 🛑 **Key Theft (Roubo de Chave):** Tentativa de usar a chave privada com senha errada é negada.
+5. 🛑 **Vazamento em Disco:** Confirmação de que nenhum arquivo temporário fica no HD.
 
-Os testes cobrem:
-- **Fluxo de Ida e Volta:** Verifica se a mensagem criptografada pode ser lida corretamente com a chave certa.
-- **Acesso Negado:** Simula uma tentativa de invasão usando uma chave privada falsa (o sistema deve bloquear).
-- **Adulteração de Arquivo:** Altera intencionalmente um único bit do arquivo `.enc` para provar que o algoritmo AES-GCM detecta a fraude e impede a leitura.
+## ⚙️ Como executar o projeto
+1. Clone o repositório.
+2. Crie e ative um ambiente virtual:
+   ```bash
+   python -m venv .venv
+   # Windows:
+   .venv\Scripts\activate
 
-**Como rodar os testes no seu computador:**
-```bash
-python test_seguranca.py
+   🧠 Desafios Técnicos Superados
+Gerenciamento de Memória: Resolução do erro ZIP archive closed ajustando o escopo da memória.
 
-## 📄 Licenciamento
+Configuração de Ambiente: Contorno de erros de certificado SSL (mirrors) e configuração correta do VS Code.
 
-Este projeto é distribuído sob **Licença Dupla (Dual Licensing)**:
-*   **MIT License:** Para uso livre, permissivo e flexível (ideal para uso pessoal e educacional).
-*   **GNU GPLv3:** Para garantir que quaisquer modificações ou derivações deste projeto permaneçam de código aberto.
+Versionamento: Resolução de conflitos de merge e git rebase no Git/GitHub.
 
-Você pode escolher a licença que melhor se adequar às suas necessidades. Consulte os arquivos `LICENSE` e `LICENSE-GPL` para mais detalhes.
+Gerenciamento de Chaves: Entendimento prático sobre geração, distribuição e armazenamento seguro de chaves públicas e privadas.
 
-**⚠️ Aviso Ético:** O autor não compactua com o uso deste software para atividades ilegais, como extorsão ou invasão de privacidade. O uso é de inteira responsabilidade do usuário.
+📄 Licenciamento
+Este projeto é distribuído sob Licença Dupla (Dual Licensing):
+
+MIT License: Para uso livre, permissivo e flexível.
+
+GNU GPLv3: Para garantir que quaisquer modificações ou derivações deste projeto permaneçam de código aberto.
+
+⚠️ Aviso Ético: O autor não compactua com o uso deste software para atividades ilegais, como extorsão ou invasão de privacidade. O uso é de inteira responsabilidade do usuário.
